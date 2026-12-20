@@ -1,0 +1,37 @@
+name: Update bundled curriculum
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+concurrency: curriculum-update
+jobs:
+  update:
+    if: github.repository == 'samuelkahessay/fidel-ios'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Propose the latest course version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=https://github.com/samuelkahessay/fidel.git
+          tag=$(git ls-remote --tags --refs "$repo" | cut -f2 | sed 's|^refs/tags/||' | grep -E '^curriculum-v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          if [ "$(cut -d' ' -f1 CURRICULUM_REVISION)" = "$tag" ]; then exit 0; fi
+          branch="update/$tag"
+          if git ls-remote --exit-code origin "refs/heads/$branch"; then exit 0; fi
+          git clone --depth 1 --branch "$tag" "$repo" "$RUNNER_TEMP/course"
+          python3 tools/update_course.py "$RUNNER_TEMP/course" "$tag"
+          git switch -c "$branch"
+          git add Fidel/Data Fidel/Audio Fidel/*.ttf Fidel/fidel_stroke_data.json FidelTests/Golden CURRICULUM_REVISION
+          python3 tools/check_public.py
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Bundle $tag"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Bundle $tag" --body "Review the updated fixtures and run the native tests before merging. No App Store release is triggered by this PR."
+          gh workflow run ci.yml --ref "$branch"
