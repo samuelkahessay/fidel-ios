@@ -1,0 +1,34 @@
+# Xcode user data
+*.xcuserstate
+xcuserdata/
+*.xcuserdatad/
+
+# Build
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# CocoaPods/SPM
+Pods/
+.build/
+
+# Secrets
+.env
+Secrets.xcconfig
+# API keys are read from the process environment (scheme env vars / Xcode Cloud secrets)
+
+# OS
+.DS_Store
+
+# Local agent/browser state
+.playwright-mcp/
+
+# Generated or archived local artifacts
+.asc/
+/fidel_stroke_data.json
+fidel drawing artifacts and passes/
+
+# App Store marketing screenshots — regenerated from the simulator per UI change
+AppStore/
