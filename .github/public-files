@@ -1,4 +1,6 @@
 .github/public-files
+.github/readme/seven-forms-still.jpg
+.github/readme/seven-forms.svg
 .github/workflows/ci.yml
 .github/workflows/curriculum.yml
 .github/workflows/public.yml
